@@ -1,6 +1,6 @@
 {
   "name": "daygoblin",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "private": true,
   "description": "Delbara kalenderomröstningar med realtidsuppdatering",
   "scripts": {

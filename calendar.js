@@ -161,6 +161,8 @@ function render(){
   document.getElementById('roomType').textContent=t(openAudience?'openRoomType':'roomType');
   document.getElementById('fixedGroupControl').hidden=openAudience;
   document.getElementById('peopleCount').textContent=room.participantCount||'';
+  // When everyone in a fixed-size group has joined, the floating share button steps back.
+  document.body.classList.toggle('everyone-joined',!openAudience&&participants().length>=room.participantCount);
   document.getElementById('calendarInstructions').textContent=t(openAudience?'openInstructions':'instructions');
 
   const availability=availabilityByDate();

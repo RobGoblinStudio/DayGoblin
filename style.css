@@ -726,3 +726,17 @@ input,select,textarea{font-size:max(16px,1em)}
 @media(max-width:640px){.topbar,.home-page .topbar{height:46px}}
 /* Home Screen web app on iPhone: iOS puts a soft blur under the status bar, so start the page a bit lower there. */
 html.is-webapp body{padding-top:28px}
+/* Share button floats at the bottom of the calendar page, close to the thumb. Same shape as the other main buttons. */
+.calendar-page{padding-bottom:92px}
+.calendar-page .share-button.floating-share{position:fixed;left:0;right:0;bottom:18px;z-index:50;width:calc(100% - 34px);max-width:922px;margin:0 auto;min-height:52px;padding:0 16px;gap:9px;justify-content:center;border:0;border-radius:14px;background:var(--cta-gradient,#e31c5f);color:#fff;box-shadow:0 5px 16px #e31c5f35;transition:filter .18s,box-shadow .18s,opacity .16s}
+.calendar-page .share-button.floating-share .share-icon{color:#fff;font-size:20px}
+.calendar-page .share-button.floating-share>span:last-child{display:inline;font:700 15px 'DM Sans',sans-serif}
+.calendar-page .share-button.floating-share:hover{filter:brightness(1.05);transform:none;box-shadow:0 7px 20px #e31c5f45}
+.calendar-page .share-button.floating-share:focus-visible{outline:3px solid #5546e8;outline-offset:3px}
+.calendar-page .share-button.floating-share[hidden]{display:none}
+@media(max-width:370px){.calendar-page .share-button.floating-share{width:calc(100% - 24px)}}
+/* Everyone has joined: same button, but white and quieter. */
+.calendar-page.everyone-joined .share-button.floating-share{background:#fff;color:#252535;border:1px solid #e4e2ea;box-shadow:0 4px 14px #0000001a}
+.calendar-page.everyone-joined .share-button.floating-share .share-icon{color:#e31c5f}
+/* Keep it out of the way while typing a name (the iPhone keyboard is open). */
+.calendar-page:has(input:focus) .share-button.floating-share{opacity:0;pointer-events:none}
