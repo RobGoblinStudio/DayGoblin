@@ -25,6 +25,7 @@ const translations={
     nameFirst:'Skriv ditt namn först.',saveError:'Ändringen kunde inte sparas. Kontrollera anslutningen och försök igen.',saveErrorShort:'Ändringen kunde inte sparas. Försök igen.',
     offlineSaved:'Sparad på den här enheten. Synkas när anslutningen är tillbaka.',copied:'Länken är kopierad.',copyLinkPrompt:'Kopiera länken till din kalender:',
     languageLabel:'Språk',
+    testBanner:'Testläge: låtsasdeltagarna syns bara för dig och sparas aldrig.',testExit:'Avsluta test',testFakeReadonly:'Låtsasdeltagare går inte att ändra.',
   },
   en:{
     homeTitle:'DayGoblin — find a day that works',createTitle:'Create a calendar — DayGoblin',
@@ -51,6 +52,7 @@ const translations={
     nameFirst:'Enter your name first.',saveError:'Couldn’t save that change. Check your connection and try again.',saveErrorShort:'Couldn’t save that change. Please try again.',
     offlineSaved:'Saved on this device. It’ll sync when you’re back online.',copied:'Link copied.',copyLinkPrompt:'Copy your calendar link:',
     languageLabel:'Language',
+    testBanner:'Test mode: the pretend participants are only visible to you and never saved.',testExit:'Exit test',testFakeReadonly:'Pretend participants can’t be changed.',
   }
 };
 

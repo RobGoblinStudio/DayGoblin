@@ -722,3 +722,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 input,select,textarea{font-size:max(16px,1em)}
 .calendar-page .view-tabs.is-stuck::before{left:-12px;right:-12px}
 @media(min-width:641px){.calendar-page .view-tabs.is-stuck::before{left:-24px;right:-24px}}
+/* Test mode (?test=1): a striped bar that stays at the top while pretend participants are shown. */
+.test-mode-bar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:7px 14px;background:repeating-linear-gradient(135deg,#ffd23f 0 14px,#ffc400 14px 28px);color:#2a2200;font:600 12px/1.3 'DM Sans',sans-serif;text-align:center;border-bottom:2px solid #2a2200}
+.test-mode-bar strong{background:#2a2200;color:#ffd23f;padding:2px 8px;border-radius:4px;letter-spacing:1.5px;font-size:12px}
+.test-mode-bar a{color:#2a2200;font-weight:700}
+/* iOS 26+: Safari and Home Screen apps blur the strip under the status bar unless a full-width fixed element sits at the very top.
+   This strip declares the page colour so iOS paints a solid band there, but it paints nothing itself and lets taps through. */
+.status-strip{position:fixed;top:0;left:0;right:0;height:11px;z-index:2147483647;pointer-events:none;background-color:#f7f7f7;-webkit-background-clip:text;background-clip:text}

@@ -142,7 +142,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&url.pathname==='/favicon.ico'){res.writeHead(204);return res.end()}
     const roomPath=url.pathname.match(/^\/([a-z]+-[a-z]+-[a-z]+)\/?$/);
     if(req.method==='GET'&&roomPath){if(!database.calendars[roomPath[1]]&&!FIREBASE_CONFIGURED)return notFoundPage(res);return sendStatic(res,path.join(ROOT,'calendar.html'))}
-    if(req.method==='GET'&&/^\/(style\.css|home\.js|calendar\.js|i18n\.js|data\.js|firebase-backend\.js|slug-words\.json|firebase-config\.json|favicon\.svg|apple-touch-icon\.png|icon-192\.png|icon-512\.png|site\.webmanifest|share-card\.svg|share-card\.png)$/.test(url.pathname))return sendStatic(res,path.join(ROOT,url.pathname.slice(1)));
+    if(req.method==='GET'&&/^\/(style\.css|home\.js|calendar\.js|i18n\.js|data\.js|test-mode\.js|firebase-backend\.js|slug-words\.json|firebase-config\.json|favicon\.svg|apple-touch-icon\.png|icon-192\.png|icon-512\.png|site\.webmanifest|app-icon-test\.svg|apple-touch-icon-test\.png|icon-test-192\.png|icon-test-512\.png|site-test\.webmanifest|share-card\.svg|share-card\.png)$/.test(url.pathname))return sendStatic(res,path.join(ROOT,url.pathname.slice(1)));
     if(req.method==='GET'&&url.pathname==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('User-agent: *\nDisallow: /\n')}
     res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});res.end('Hittades inte.');
   }catch(error){

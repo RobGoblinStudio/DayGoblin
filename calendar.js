@@ -1,5 +1,5 @@
-import { api, participantId, ready, startupError } from './data.js?v=28';
-import { currentLanguage, locale, t } from './i18n.js?v=16';
+import { api, participantId, ready, startupError } from './data.js?v=30';
+import { currentLanguage, locale, t } from './i18n.js?v=17';
 
 const roomSlug=decodeURIComponent(location.pathname.split('/').filter(Boolean)[0]||'');
 const nameKey=`daybuddy:${roomSlug}:name`;
@@ -62,6 +62,8 @@ function updatePersonColors(){
 }
 function personColor(person){return personColors[personColorIndexes.get(person.id)??(person.colorIndex||0)%personColors.length]}
 function participants(){return room?.participants||[]}
+// Test mode's pretend participants show in the calendar but cannot be picked as "you".
+function choosableParticipants(){return participants().filter(person=>!person.fake)}
 function currentParticipant(){return participants().find(person=>person.id===activeParticipantId)}
 function applyParticipantVote(target,key,state){
   if(!target)return;
@@ -143,14 +145,14 @@ function render(){
   if(document.activeElement!==profileInput)profileInput.value=chosen;
   const picker=document.getElementById('participantPicker');
   const options=document.getElementById('participantOptions');
-  picker.hidden=!participants().length;
+  picker.hidden=!choosableParticipants().length;
   profileInput.placeholder=t(participants().length?'newParticipantName':'name');
   profileInput.setAttribute('aria-label',t(participants().length?'newParticipantName':'name'));
   const locked=isLockedOut();
   document.body.classList.toggle('calendar-full',locked);
   profileInput.closest('.name-field').hidden=locked;
   document.querySelector('.participant-picker-label').textContent=t(locked?'calendarFullPicker':currentParticipant()?'continueAs':'orContinueAs');
-  options.innerHTML=participants().map(person=>`<button class="participant-option${person.id===activeParticipantId?' selected':''}" type="button" data-participant-id="${escapeHtml(person.id)}" aria-pressed="${person.id===activeParticipantId}"><i class="person-avatar" style="--person-color:${personColor(person)}">${escapeHtml(person.name.trim().charAt(0).toUpperCase())}</i><span>${escapeHtml(person.name)}</span></button>`).join('');
+  options.innerHTML=choosableParticipants().map(person=>`<button class="participant-option${person.id===activeParticipantId?' selected':''}" type="button" data-participant-id="${escapeHtml(person.id)}" aria-pressed="${person.id===activeParticipantId}"><i class="person-avatar" style="--person-color:${personColor(person)}">${escapeHtml(person.name.trim().charAt(0).toUpperCase())}</i><span>${escapeHtml(person.name)}</span></button>`).join('');
   const limitMessage=document.getElementById('participantLimitMessage');
   limitMessage.hidden=!locked;limitMessage.textContent=t('calendarFull',{count:room.participantCount});
   document.title=`${room.title} — DayGoblin`;
@@ -565,7 +567,7 @@ function askName(action){
   nameDialogInput.placeholder=t('name');
   document.getElementById('nameDialogDone').textContent=t('nameSheetDone');
   document.getElementById('nameDialogCancel').textContent=t('nameSheetCancel');
-  const people=participants();
+  const people=choosableParticipants();
   document.getElementById('nameDialogPeople').hidden=!people.length;
   document.getElementById('nameDialogPeopleLabel').textContent=t('orContinueAs');
   document.getElementById('nameDialogOptions').innerHTML=people.map(person=>`<button class="participant-option" type="button" data-sheet-participant="${escapeHtml(person.id)}"><i class="person-avatar" style="--person-color:${personColor(person)}">${escapeHtml(person.name.trim().charAt(0).toUpperCase())}</i><span>${escapeHtml(person.name)}</span></button>`).join('');
@@ -696,9 +698,10 @@ document.getElementById('moreMonths').addEventListener('click',()=>{
   newMonthsFrom=monthsShown;monthsShown=Math.min(MAX_MONTHS,monthsShown+MONTH_STEP);render();
 });
 document.getElementById('shareButton').addEventListener('click',async()=>{
-  const shareData={title:`${room?.title||'DayGoblin'} — DayGoblin`,url:location.href};
-  try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(location.href);toast(t('copied'))}}
-  catch(error){if(error.name!=='AbortError')try{await navigator.clipboard.writeText(location.href);toast(t('copied'))}catch{prompt(t('copyLinkPrompt'),location.href)}}
+  const shareUrl=(()=>{const url=new URL(location.href);url.searchParams.delete('test');return url.href})();
+  const shareData={title:`${room?.title||'DayGoblin'} — DayGoblin`,url:shareUrl};
+  try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(shareUrl);toast(t('copied'))}}
+  catch(error){if(error.name!=='AbortError')try{await navigator.clipboard.writeText(shareUrl);toast(t('copied'))}catch{prompt(t('copyLinkPrompt'),shareUrl)}}
 });
 
 const retryLoadButton=document.getElementById('retryLoad');

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <defs><pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffd23f"/><rect width="4" height="8" fill="#ffc400"/></pattern></defs>
+  <rect width="64" height="64" fill="url(#stripes)"/>
+  <g transform="translate(32 26) scale(.78) translate(-32 -31)">
+    <rect x="15" y="18" width="34" height="31" rx="5" fill="none" stroke="#2a2200" stroke-width="3.6"/>
+    <path d="M23 13.5v9M41 13.5v9M16 27.5h32" fill="none" stroke="#2a2200" stroke-linecap="round" stroke-width="3.6"/>
+    <path d="M24 35h4m8 0h4m-16 7h4m8 0h4" fill="none" stroke="#2a2200" stroke-linecap="round" stroke-width="3.4"/>
+  </g>
+  <rect x="13" y="45" width="38" height="12" rx="3" fill="#2a2200"/>
+  <text x="32" y="54.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="9.5" letter-spacing="1.2" fill="#ffd23f">TEST</text>
+</svg>
