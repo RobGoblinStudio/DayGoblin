@@ -724,3 +724,5 @@ input,select,textarea{font-size:max(16px,1em)}
 .test-mode-bar a{color:#2a2200;font-weight:700}
 /* Phones: a slightly lower top bar so the logo and buttons sit higher on the page. */
 @media(max-width:640px){.topbar,.home-page .topbar{height:46px}}
+/* Home Screen web app on iPhone: iOS puts a soft blur under the status bar, so start the page a bit lower there. */
+html.is-webapp body{padding-top:28px}
