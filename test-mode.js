@@ -28,10 +28,8 @@ function dateKey(date){return `${date.getFullYear()}-${String(date.getMonth()+1)
 function makeFakes(slug,room){
   const random=seededRandom(slug),pick=(min,max)=>min+Math.floor(random()*(max-min+1));
   const mine=(()=>{try{return localStorage.getItem(`daybuddy:${slug}:participant`)||''}catch{return ''}})();
-  const realOthers=(room.participants||[]).filter(person=>person.id!==mine).length;
-  // Fixed groups: leave one seat for you, so you can still join and see "everyone can" days.
-  const seats=room.participantCount==null?5:Math.max(0,room.participantCount-realOthers-1);
-  const count=Math.min(pick(3,5),seats);if(!count)return [];
+  // Always 3-5 pretend people, also in small or full fixed groups (addFakes makes room for them).
+  const count=pick(3,5);
   const today=new Date();today.setHours(0,0,0,0);
   const day=offset=>dateKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()+offset));
   const offsets=[...Array(56).keys()].map(index=>index+1).sort(()=>random()-.5);
@@ -52,7 +50,12 @@ export function withTestParticipants(api){
     if(!room)return room;
     if(!fakesBySlug.has(slug))fakesBySlug.set(slug,makeFakes(slug,room));
     const real=(room.participants||[]).filter(person=>!isFakeParticipant(person.id));
-    return {...room,participants:[...real,...structuredClone(fakesBySlug.get(slug))]};
+    const fakes=structuredClone(fakesBySlug.get(slug));
+    // Fixed groups: grow the group in this tab only, so the pretend people fit and one seat stays free for you.
+    const mine=(()=>{try{return localStorage.getItem(`daybuddy:${slug}:participant`)||''}catch{return ''}})();
+    const needed=real.length+fakes.length+(real.some(person=>person.id===mine)?0:1);
+    const participantCount=room.participantCount==null?room.participantCount:Math.max(room.participantCount,needed);
+    return {...room,participantCount,participants:[...real,...fakes]};
   };
   const guard=(id,save)=>{if(isFakeParticipant(id))return Promise.reject(new Error(t('testFakeReadonly')));return save()};
   return {

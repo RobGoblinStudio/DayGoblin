@@ -1,4 +1,4 @@
-import { api, participantId, ready, startupError } from './data.js?v=30';
+import { api, participantId, ready, startupError } from './data.js?v=31';
 import { currentLanguage, locale, t } from './i18n.js?v=17';
 
 const roomSlug=decodeURIComponent(location.pathname.split('/').filter(Boolean)[0]||'');
