@@ -10,7 +10,7 @@ let FIREBASE_CONFIGURED=false;
 try{const config=JSON.parse(fs.readFileSync(path.join(ROOT,'firebase-config.json'),'utf8'));FIREBASE_CONFIGURED=Boolean(config.apiKey&&config.authDomain&&config.databaseURL&&config.projectId&&config.appId)}catch{}
 const PORT=Number(process.env.PORT)||4173;
 const HOST=process.env.HOST||'127.0.0.1';
-const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png'};
+const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const {adjectives,nouns,endings}=JSON.parse(fs.readFileSync(path.join(ROOT,'slug-words.json'),'utf8'));
 
 let database={calendars:{}};
@@ -68,7 +68,7 @@ const server=http.createServer(async(req,res)=>{
       await persist();return json(res,201,{slug:id});
     }
 
-    if(req.method==='GET'&&url.pathname==='/api/ics')return require('./api/ics.js')(req,res);
+    if((req.method==='GET'||req.method==='POST')&&url.pathname==='/api/ics')return require('./api/ics.js')(req,res);
 
     const eventMatch=url.pathname.match(/^\/api\/calendar\/([a-z]+-[a-z]+-[a-z]+)\/events$/);
     if(req.method==='GET'&&eventMatch){
@@ -142,7 +142,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&url.pathname==='/favicon.ico'){res.writeHead(204);return res.end()}
     const roomPath=url.pathname.match(/^\/([a-z]+-[a-z]+-[a-z]+)\/?$/);
     if(req.method==='GET'&&roomPath){if(!database.calendars[roomPath[1]]&&!FIREBASE_CONFIGURED)return notFoundPage(res);return sendStatic(res,path.join(ROOT,'calendar.html'))}
-    if(req.method==='GET'&&/^\/(style\.css|home\.js|calendar\.js|i18n\.js|data\.js|firebase-backend\.js|slug-words\.json|firebase-config\.json|favicon\.svg|share-card\.svg|share-card\.png)$/.test(url.pathname))return sendStatic(res,path.join(ROOT,url.pathname.slice(1)));
+    if(req.method==='GET'&&/^\/(style\.css|home\.js|calendar\.js|i18n\.js|data\.js|firebase-backend\.js|slug-words\.json|firebase-config\.json|favicon\.svg|apple-touch-icon\.png|icon-192\.png|icon-512\.png|site\.webmanifest|share-card\.svg|share-card\.png)$/.test(url.pathname))return sendStatic(res,path.join(ROOT,url.pathname.slice(1)));
     if(req.method==='GET'&&url.pathname==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('User-agent: *\nDisallow: /\n')}
     res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});res.end('Hittades inte.');
   }catch(error){

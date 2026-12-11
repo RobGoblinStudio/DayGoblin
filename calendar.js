@@ -654,7 +654,6 @@ function eventDetails(key){
   const url=`${location.origin}/${roomSlug}`;
   return {title:room?.title||'DayGoblin',description:`${t('icsDescription')} ${url}`,startKey:key,endKey:dateKey(end),compactStart:key.replaceAll('-',''),compactEnd:dateKey(end).replaceAll('-','')};
 }
-function appleCalendarUrl(key){const e=eventDetails(key);return `${location.origin}/api/ics?${new URLSearchParams({slug:roomSlug,date:key,title:e.title,lang:currentLanguage()})}`}
 function googleCalendarUrl(key){const e=eventDetails(key);return `https://calendar.google.com/calendar/render?${new URLSearchParams({action:'TEMPLATE',text:e.title,dates:`${e.compactStart}/${e.compactEnd}`,details:e.description})}`}
 function outlookCalendarUrl(key){const e=eventDetails(key);return `https://outlook.live.com/calendar/0/deeplink/compose?${new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',subject:e.title,startdt:e.startKey,enddt:e.endKey,allday:'true',body:e.description})}`}
 function androidCalendarUrl(key){
@@ -662,8 +661,16 @@ function androidCalendarUrl(key){
   const begin=Date.UTC(y,m-1,d),finish=Date.UTC(y,m-1,d+1),enc=encodeURIComponent;
   return `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=${enc(e.title)};S.description=${enc(e.description)};l.beginTime=${begin};l.endTime=${finish};B.allDay=true;S.browser_fallback_url=${enc(googleCalendarUrl(key))};end`;
 }
+// Apple Calendar: submit a small form to /api/ics. The answer is a calendar event, which iPhone/iPad Safari
+// opens as "Add to Calendar" (same method as TravelGoblin) and Safari on Mac hands to the Calendar app.
+function openAppleCalendar(key){
+  const e=eventDetails(key);
+  const form=document.createElement('form');form.method='POST';form.action='/api/ics';form.hidden=true;
+  for(const [name,value] of Object.entries({slug:roomSlug,date:key,title:e.title,lang:currentLanguage()})){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input)}
+  document.body.append(form);form.submit();setTimeout(()=>form.remove(),1000);
+}
 function addDayToCalendar(key){
-  if(isAppleMobile){location.href=appleCalendarUrl(key);return}
+  if(isAppleMobile){openAppleCalendar(key);return}
   if(isAndroid){location.href=androidCalendarUrl(key);return}
   calendarDay=key;
   document.getElementById('calendarDialogTitle').textContent=t('addToCalendarTitle');
@@ -677,7 +684,7 @@ calendarDialog.addEventListener('click',event=>{
   const choice=event.target.closest('[data-calendar]');
   if(choice&&calendarDay){
     const key=calendarDay,kind=choice.dataset.calendar;closeCalendarDialog();
-    if(kind==='apple')location.href=appleCalendarUrl(key);
+    if(kind==='apple')openAppleCalendar(key);
     else window.open(kind==='google'?googleCalendarUrl(key):outlookCalendarUrl(key),'_blank','noopener');
     return;
   }

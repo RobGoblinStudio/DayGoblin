@@ -7,12 +7,23 @@ function validDate(value){
   const date=new Date(`${value}T12:00:00Z`);return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;
 }
 
-module.exports=function handler(req,res){
+// The page submits a small form (POST), exactly like TravelGoblin: iPhone then shows "Add to Calendar" instead of a download.
+// GET with the same fields in the address still works.
+async function readFields(req){
   const url=new URL(req.url,'http://localhost');
-  const date=String(url.searchParams.get('date')||'');
-  const slug=String(url.searchParams.get('slug')||'');
-  const title=String(url.searchParams.get('title')||'DayGoblin').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,100)||'DayGoblin';
-  const english=url.searchParams.get('lang')==='en';
+  if(req.method!=='POST')return url.searchParams;
+  if(req.body&&typeof req.body==='object')return new URLSearchParams(req.body);
+  if(typeof req.body==='string')return new URLSearchParams(req.body);
+  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>4000)break}
+  return new URLSearchParams(raw);
+}
+
+module.exports=async function handler(req,res){
+  const fields=await readFields(req);
+  const date=String(fields.get('date')||'');
+  const slug=String(fields.get('slug')||'');
+  const title=String(fields.get('title')||'DayGoblin').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,100)||'DayGoblin';
+  const english=fields.get('lang')==='en';
   if(!validDate(date)||!slugPattern.test(slug)){res.statusCode=400;res.setHeader('Content-Type','text/plain; charset=utf-8');res.end('Ogiltig dag.');return}
   const start=new Date(`${date}T12:00:00Z`),end=new Date(start);end.setUTCDate(end.getUTCDate()+1);
   const compact=value=>value.toISOString().slice(0,10).replaceAll('-','');
