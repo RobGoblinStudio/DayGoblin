@@ -723,4 +723,4 @@ input,select,textarea{font-size:max(16px,1em)}
 .test-mode-bar strong{background:#2a2200;color:#ffd23f;padding:2px 8px;border-radius:4px;letter-spacing:1.5px;font-size:12px}
 .test-mode-bar a{color:#2a2200;font-weight:700}
 /* Phones: a slightly lower top bar so the logo and buttons sit higher on the page. */
-@media(max-width:640px){.topbar,.home-page .topbar{height:52px}}
+@media(max-width:640px){.topbar,.home-page .topbar{height:46px}}
