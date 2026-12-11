@@ -613,7 +613,6 @@ a,button,label,input,select,textarea,[role="button"]{-webkit-tap-highlight-color
 .calendar-page .view-tabs{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:20;transition:box-shadow .2s ease,background-color .2s ease}
 .calendar-page .view-tabs.is-stuck{background:#f1f0f4f2;box-shadow:0 6px 18px #2020331f;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .calendar-page .view-tabs-sentinel{height:1px;margin-bottom:-1px}
-.calendar-page .view-tabs.is-stuck::before{content:"";position:absolute;left:-24px;right:-24px;bottom:100%;height:max(8px,env(safe-area-inset-top));background:var(--paper)}
 
 /* Common-days count: pink whenever there are common days, even when the calendar tab is open. */
 .calendar-page .view-tab .tab-count.has-days,.calendar-page #commonTab .tab-count.has-days{background:var(--brand-pink);color:#fff}
@@ -715,16 +714,11 @@ a,button,label,input,select,textarea,[role="button"]{-webkit-tap-highlight-color
 /* Never scroll sideways: nothing may make the page wider than the screen.
    (clip, unlike hidden, keeps the sticky tabs working.) */
 html,body{overflow-x:clip;max-width:100%}
-.calendar-page .view-tabs.is-stuck::before{left:0;right:0}
 /* No automatic zooming on phones: keep text size on rotation, and no double-tap zoom when tapping days quickly.
    Pinch-to-zoom still works for anyone who wants it. Text fields stay at 16px so iOS never zooms on focus. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 input,select,textarea{font-size:max(16px,1em)}
-.calendar-page .view-tabs.is-stuck::before{left:-12px;right:-12px}
-@media(min-width:641px){.calendar-page .view-tabs.is-stuck::before{left:-24px;right:-24px}}
 /* Test mode (?test=1): a striped bar that stays at the top while pretend participants are shown. */
 .test-mode-bar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:7px 14px;background:repeating-linear-gradient(135deg,#ffd23f 0 14px,#ffc400 14px 28px);color:#2a2200;font:600 12px/1.3 'DM Sans',sans-serif;text-align:center;border-bottom:2px solid #2a2200}
 .test-mode-bar strong{background:#2a2200;color:#ffd23f;padding:2px 8px;border-radius:4px;letter-spacing:1.5px;font-size:12px}
 .test-mode-bar a{color:#2a2200;font-weight:700}
-/* iPhone/iPad: a little extra room at the top so the top buttons sit below iOS 26's soft blur under the status bar. */
-@supports(-webkit-touch-callout:none){body{padding-top:16px}}
