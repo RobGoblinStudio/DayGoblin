@@ -295,7 +295,7 @@ function renderCommonDays(container,days,openAudience,near=[]){
       const button=article.querySelector('[data-prefer-date]');
       button.classList.toggle('active',mine);button.setAttribute('aria-pressed',String(mine));button.disabled=pendingPreferences.has(key);
       button.querySelector('.material-symbols-rounded').textContent=mine?'check':'';
-      button.querySelector('span:last-child').textContent=t(mine?'preferredDay':'preferDay');
+      button.querySelector('span:last-of-type').textContent=t(mine?'preferredDay':'preferDay');
     }
     return;
   }
