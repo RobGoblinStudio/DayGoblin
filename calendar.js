@@ -445,15 +445,16 @@ function startDrag(){
   if(isLockedOut()){toast(t('calendarFullToast'));resetDrag();return}
   drag.active=true;drag.currentKey=drag.startKey;
   drag.available=!(currentParticipant()?.dates||[]).includes(drag.startKey);
-  if(drag.pointerType!=='mouse')navigator.vibrate?.(8);
+  if(drag.pointerType!=='mouse')navigator.vibrate?.(14);
   paintDragRange();
 }
 function finishDrag(){
   const keys=dragRangeKeys(),available=drag.available;
   const mine=new Set(currentParticipant()?.dates||[]);
   const changed=keys.filter(key=>mine.has(key)!==available&&!pendingVotes.has(key));
-  drag.suppressClick=true;resetDrag();
+  drag.suppressClick=true;const touch=drag.pointerType!=='mouse';resetDrag();
   if(!changed.length)return;
+  if(touch)navigator.vibrate?.([12,60,12]);// double tick: the days were marked
   if(!profileInput.value.trim()){askName({keys:changed,available});return}
   setDays(changed,available);
 }
@@ -475,7 +476,7 @@ window.addEventListener('pointermove',event=>{
     startDrag();if(!drag.active)return;
   }
   const key=dayKeyAt(event.clientX,event.clientY);
-  if(key&&key!==drag.currentKey){drag.currentKey=key;paintDragRange();if(drag.pointerType!=='mouse')navigator.vibrate?.(4)}
+  if(key&&key!==drag.currentKey){drag.currentKey=key;paintDragRange();if(drag.pointerType!=='mouse')navigator.vibrate?.(8)}// one tick per day
 });
 window.addEventListener('pointerup',event=>{if(event.pointerId!==drag.pointerId)return;if(drag.active)finishDrag();else resetDrag()});
 window.addEventListener('pointercancel',event=>{if(event.pointerId===drag.pointerId)resetDrag()});
@@ -692,7 +693,7 @@ calendarDialog.addEventListener('click',event=>{
     else window.open(kind==='google'?googleCalendarUrl(key):outlookCalendarUrl(key),'_blank','noopener');
     return;
   }
-  if(event.target===calendarDialog||event.target.id==='calendarDialogCancel')closeCalendarDialog();
+  if(event.target===calendarDialog||event.target.closest('#calendarDialogCancel'))closeCalendarDialog();
 });
 calendarDialog.addEventListener('cancel',event=>{event.preventDefault();closeCalendarDialog()});
 document.getElementById('moreMonths').addEventListener('click',()=>{

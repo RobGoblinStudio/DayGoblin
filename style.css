@@ -740,3 +740,9 @@ html.is-webapp body{padding-top:28px}
 .calendar-page.everyone-joined .share-button.floating-share .share-icon{color:#e31c5f}
 /* Keep it out of the way while typing a name (the iPhone keyboard is open). */
 .calendar-page:has(input:focus) .share-button.floating-share{opacity:0;pointer-events:none}
+
+/* Osynligt lager för iPhone-haptiken (se haptics.js) */
+:where(.has-haptic){position:relative}
+.haptic{position:absolute;inset:0;z-index:2;cursor:inherit;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.haptic__input{position:absolute;width:1px;height:1px;margin:0;visibility:hidden}
+button:disabled>.haptic{display:none}
