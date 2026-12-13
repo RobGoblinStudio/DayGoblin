@@ -1,5 +1,5 @@
-import { api, participantId, ready, startupError } from './data.js?v=31';
-import { currentLanguage, locale, t } from './i18n.js?v=17';
+import { api, participantId, ready, startupError } from './data.js?v=32';
+import { currentLanguage, locale, t } from './i18n.js?v=18';
 
 const roomSlug=decodeURIComponent(location.pathname.split('/').filter(Boolean)[0]||'');
 const nameKey=`daybuddy:${roomSlug}:name`;
@@ -253,6 +253,7 @@ function render(){
   document.getElementById('moreMonths').hidden=monthsShown>=MAX_MONTHS;
   animateAvatarReflow(monthContainer,previousAvatarRects);
   if(drag.active)paintDragRange();
+  paintRangeAnchor();
 
   const commonContainer=document.getElementById('commonDays');
   const monthContainerForAnimation=document.getElementById('months');
@@ -440,10 +441,25 @@ function paintDragRange(){
   for(const day of document.querySelectorAll('#months .day[data-date]'))day.classList.toggle('drag-range',drag.active&&range.has(day.dataset.date));
 }
 function resetDrag(){clearTimeout(drag.timer);Object.assign(drag,{pointerId:null,startKey:null,currentKey:null,timer:null,active:false});paintDragRange()}
+// Tap-tap period (gives a real tap on both days, so iPhone haptics work): hold the first day, release, tap the last day.
+let rangeAnchor=null;
+function paintRangeAnchor(){for(const day of document.querySelectorAll('#months .day[data-date]'))day.classList.toggle('range-anchor',day.dataset.date===rangeAnchor?.key)}
+function clearRangeAnchor(){if(!rangeAnchor)return;rangeAnchor=null;paintRangeAnchor()}
+function finishRange(key){
+  const {key:anchor,available}=rangeAnchor;clearRangeAnchor();
+  if(key===anchor)return;// tapping the start day again cancels
+  const [from,to]=[anchor,key].sort(),mine=new Set(currentParticipant()?.dates||[]);
+  const keys=[];for(let date=fromKey(from);dateKey(date)<=to;date.setDate(date.getDate()+1)){const k=dateKey(date);if(date>=today&&date<visibleDateEnd())keys.push(k)}
+  const changed=keys.filter(k=>mine.has(k)!==available&&!pendingVotes.has(k));
+  if(!changed.length)return;
+  navigator.vibrate?.([12,60,12]);
+  if(!profileInput.value.trim()){askName({keys:changed,available});return}
+  setDays(changed,available);
+}
 function startDrag(){
   // Same checks as a single click, before anything lights up.
   if(isLockedOut()){toast(t('calendarFullToast'));resetDrag();return}
-  drag.active=true;drag.currentKey=drag.startKey;
+  clearRangeAnchor();drag.active=true;drag.currentKey=drag.startKey;
   drag.available=!(currentParticipant()?.dates||[]).includes(drag.startKey);
   if(drag.pointerType!=='mouse')navigator.vibrate?.(14);
   paintDragRange();
@@ -452,7 +468,10 @@ function finishDrag(){
   const keys=dragRangeKeys(),available=drag.available;
   const mine=new Set(currentParticipant()?.dates||[]);
   const changed=keys.filter(key=>mine.has(key)!==available&&!pendingVotes.has(key));
-  drag.suppressClick=true;const touch=drag.pointerType!=='mouse';resetDrag();
+  const touch=drag.pointerType!=='mouse',held=touch&&drag.startKey===drag.currentKey;
+  drag.suppressClick=held?'soft':true;resetDrag();
+  // Held one day and let go without dragging: it becomes the start of a period, the next tap picks the last day.
+  if(held){rangeAnchor={key:keys[0],available};paintRangeAnchor();toast(t('rangeHint'));navigator.vibrate?.(14);return}
   if(!changed.length)return;
   if(touch)navigator.vibrate?.([12,60,12]);// double tick: the days were marked
   if(!profileInput.value.trim()){askName({keys:changed,available});return}
@@ -484,7 +503,15 @@ window.addEventListener('pointercancel',event=>{if(event.pointerId===drag.pointe
 monthsElement.addEventListener('touchmove',event=>{if(drag.active||drag.timer)event.cancelable&&drag.active&&event.preventDefault()},{passive:false});
 monthsElement.addEventListener('contextmenu',event=>{if(drag.active||drag.timer)event.preventDefault()});
 // The click that ends a drag must not also toggle the last day.
-monthsElement.addEventListener('click',event=>{if(drag.suppressClick){drag.suppressClick=false;event.stopPropagation();event.preventDefault()}},true);
+// After a hold that starts a period, the click is only stopped (not prevented) so the iPhone haptic switch still clicks.
+// The same goes for the tap that picks the last day of a period.
+monthsElement.addEventListener('click',event=>{
+  if(event.target.classList?.contains('haptic__input'))return;// the haptic switch's own inner click (see haptics.js)
+  if(drag.suppressClick){const soft=drag.suppressClick==='soft';drag.suppressClick=false;event.stopPropagation();if(!soft)event.preventDefault();return}
+  if(!rangeAnchor)return;
+  const key=event.target.closest?.('.day[data-date]:not(:disabled)')?.dataset.date;if(!key)return;
+  event.stopPropagation();finishRange(key);
+},true);
 monthsElement.addEventListener('dragstart',event=>event.preventDefault());
 
 async function togglePreferredDay(key){

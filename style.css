@@ -746,3 +746,6 @@ html.is-webapp body{padding-top:28px}
 .haptic{position:absolute;inset:0;z-index:2;cursor:inherit;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .haptic__input{position:absolute;width:1px;height:1px;margin:0;visibility:hidden}
 button:disabled>.haptic{display:none}
+.calendar-page .calendar .day.range-anchor{background:#ffe3ea!important;border-color:var(--brand-pink)!important;box-shadow:0 0 0 2px var(--brand-pink);animation:range-anchor-pulse 1.2s ease-in-out infinite}
+@keyframes range-anchor-pulse{50%{box-shadow:0 0 0 4px #ff385c55}}
+@media(prefers-reduced-motion:reduce){.calendar-page .calendar .day.range-anchor{animation:none}}

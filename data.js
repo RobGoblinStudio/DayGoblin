@@ -1,4 +1,4 @@
-import { withTestParticipants } from './test-mode.js?v=3';
+import { withTestParticipants } from './test-mode.js?v=4';
 const response=await fetch('/firebase-config.json',{cache:'no-store'});
 const firebaseConfig=await response.json();
 const configured=Boolean(firebaseConfig.apiKey&&firebaseConfig.authDomain&&firebaseConfig.databaseURL&&firebaseConfig.projectId&&firebaseConfig.appId);

@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=17';
+import { t } from './i18n.js?v=18';
 
 // Test mode (?test=1, off with ?test=0): adds pretend participants to the calendar, only in this browser tab.
 // They are never sent to the server or Firebase, so real calendars are not changed. The flag lives in
